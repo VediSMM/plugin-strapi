@@ -1,0 +1,39 @@
+{
+  "name": "@vedismm/strapi-plugin-vedismm",
+  "version": "1.0.0",
+  "description": "Send Strapi entries to VediSMM drafts and publish queues.",
+  "license": "MIT",
+  "main": "strapi-server.js",
+  "strapi": {
+    "name": "vedismm",
+    "displayName": "VediSMM",
+    "description": "Send Strapi content to VediSMM"
+  },
+  "keywords": [
+    "strapi",
+    "strapi-plugin",
+    "vedismm",
+    "social-media",
+    "smm"
+  ],
+  "files": [
+    "admin",
+    "server",
+    "strapi-admin.js",
+    "strapi-server.js",
+    "README.md",
+    "README.ru.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node tests/domain.test.js && node tests/submission.test.js",
+    "lint": "node tests/static-analysis.test.js",
+    "pack:check": "bash scripts/package.sh --check"
+  },
+  "peerDependencies": {
+    "@strapi/strapi": ">=4.15.0 <6.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
