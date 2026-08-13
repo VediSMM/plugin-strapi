@@ -2,6 +2,7 @@
 
 ## 0.1.0-dev
 
+- Keep draft payloads within the strict `PostCreateRequest` key set; CMS identity remains only in the separately derived idempotency key.
 - Add strict nested tracking settings with server-side dependency clamping.
 - Register a permission-protected, accessible admin settings page backed by the Strapi plugin store.
 - Verify the native controller-to-mapper-to-configured-HTTP submission path.

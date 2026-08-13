@@ -5,7 +5,7 @@ VediSMM connects Strapi content operations with social media publishing. Authent
 ## Highlights
 
 - Works with Strapi 5.
-- Maps title/name, body/content/description, public URL and metadata to VediSMM draft input.
+- Maps title/name, body/content/description, public URL, selected destinations and tracking options to the strict VediSMM draft input.
 - Uses environment variables for API base URL and token.
 - Admin route protected by Strapi admin authentication and CSRF token checks.
 - npm artifact validation and Docker smoke checks.

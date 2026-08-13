@@ -45,6 +45,9 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   assert.equal(calls[1].idempotencyKey, 'cms:install-abc:api--article.article:42:2026-07-21T01-00-00.000Z:publish');
   assert.deepEqual(calls[1].body, { version: 1 });
   assert.equal(result.audit.requestId, 'fixture-publish');
+  assert.deepEqual(Object.keys(calls[0].draftInput).sort(), [
+    'account_ids', 'content', 'group_ids', 'link', 'media_ids', 'options', 'title',
+  ]);
   assert.deepEqual(calls[0].draftInput.options, { tracking: { shorten_links: true, add_source: true } });
 
   await assert.rejects(() => service.submitEntry({ id: 42 }, {}, { hasPermission: false, csrfValid: true }), /vedismm_permission_denied/);
@@ -100,6 +103,9 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   await controller.submit(ctx);
   assert.equal(received.url, '/api/v1/posts');
   assert.equal(received.authorization, 'Bearer configured-token');
+  assert.deepEqual(Object.keys(received.body).sort(), [
+    'account_ids', 'content', 'group_ids', 'link', 'media_ids', 'options', 'title',
+  ]);
   assert.deepEqual(received.body.options, { tracking: { shorten_links: true, add_source: true } });
   assert.equal(ctx.body.postId, 501);
   await new Promise((resolve) => fakeApi.close(resolve));

@@ -31,13 +31,6 @@ function fromEntry(entry, options = {}) {
     options: {
       tracking: normalizeTracking(options),
     },
-    metadata: {
-      cms: 'strapi',
-      content_type: options.contentType || 'unknown',
-      source_id: String(entry.id || ''),
-      document_id: entry.documentId || null,
-      source_version: entry.updatedAt || entry.publishedAt || '1',
-    },
   };
 }
 
