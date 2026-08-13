@@ -4,7 +4,7 @@ VediSMM for Strapi sends entries from Strapi content types to VediSMM drafts and
 
 ## Requirements
 
-- Strapi 4.15 or 5.
+- Strapi 5.
 - Node.js 18 or newer.
 - A VediSMM account and a personal access token with `posts:write`, `posts:publish`, `accounts:read`, and `groups:read` scopes.
 
@@ -14,6 +14,30 @@ VediSMM for Strapi sends entries from Strapi content types to VediSMM drafts and
 2. Set `VEDISMM_API_BASE_URL=https://vedismm.ru/api/v1`.
 3. Set `VEDISMM_API_TOKEN` in your secret environment.
 4. Rebuild the Strapi admin panel and restart Strapi.
+
+## Link tracking
+
+The registered VediSMM admin page has two unchecked settings. **Shorten links**
+asks VediSMM to create a separate short link for each target network. **Add
+network source** is enabled only while shortening is selected. Saving or
+submitting with shortening off clears source attribution on the server. The
+authenticated admin routes enforce the matching Strapi plugin permissions.
+
+The plugin persists and repopulates the two choices from the Strapi plugin
+store, then sends only `options.tracking.shorten_links` and
+`options.tracking.add_source`. Only the boolean `true` enables a setting; the
+plugin rejects string and numeric lookalikes. It does not rewrite content or
+URLs and stores no generated-link state.
+
+UTM precedence is server-owned: when non-empty `utm_source` is absent, VediSMM
+adds `utm_source=<network>` and preserves existing `utm_term`. When
+`utm_source` exists, VediSMM preserves it and replaces all existing `utm_term`
+values (or adds one) with exactly one `utm_term=<network>`. Every other query
+parameter, encoded value, its order, and the fragment remains unchanged.
+
+The outgoing draft request uses only the server-configured
+`VEDISMM_API_BASE_URL` and Bearer `VEDISMM_API_TOKEN`; browser input cannot
+provide either value.
 
 Official marketplace: [Strapi Marketplace](https://market.strapi.io/).
 

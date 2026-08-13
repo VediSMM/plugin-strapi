@@ -28,6 +28,9 @@ function fromEntry(entry, options = {}) {
     account_ids: ids(options.accountIds || options.account_ids || []),
     group_ids: ids(options.groupIds || options.group_ids || []),
     media_ids: ids(options.mediaIds || options.media_ids || []),
+    options: {
+      tracking: normalizeTracking(options),
+    },
     metadata: {
       cms: 'strapi',
       content_type: options.contentType || 'unknown',
@@ -38,4 +41,10 @@ function fromEntry(entry, options = {}) {
   };
 }
 
-module.exports = { fromEntry, normalizeText, ids };
+function normalizeTracking(options = {}) {
+  const shortenLinks = (options.shortenLinks ?? options.shorten_links) === true;
+  const addSource = shortenLinks && (options.addSource ?? options.add_source) === true;
+  return { shorten_links: shortenLinks, add_source: addSource };
+}
+
+module.exports = { fromEntry, normalizeText, ids, normalizeTracking };

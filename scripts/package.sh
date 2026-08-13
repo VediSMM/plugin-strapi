@@ -43,6 +43,14 @@ archive="$(find "$DIST_DIR" -maxdepth 1 -name '*.tgz' -print -quit)"
 [[ -n "$archive" ]] || fail "npm pack did not produce a tarball"
 entries="$(tar -tzf "$archive")"
 [[ "$entries" == *"package/server/services/vedismm-gateway.js"* ]] || fail "archive misses gateway"
+[[ "$entries" == *"package/admin/src/pages/TrackingSettings.js"* ]] || fail "archive misses tracking settings page"
 [[ "$entries" != *"package/tests/"* ]] || fail "archive contains tests"
+tar -xOf "$archive" package/admin/src/pages/TrackingSettings.js | grep -q "require('@strapi/strapi/admin')" || fail "admin page misses Strapi 5 fetch client"
+if tar -xOf "$archive" package/admin/src/pages/TrackingSettings.js | grep -q '@strapi/helper-plugin'; then
+  fail "admin page contains an unresolved Strapi 4 import"
+fi
+if tar -xOf "$archive" package/server/index.js package/admin/src/pages/TrackingSettings.js | grep -Eq 'configured-token|/Users/|/home/'; then
+  fail "archive leaks a token fixture or local path"
+fi
 
 printf 'Built %s\n' "$archive"

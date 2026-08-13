@@ -30,8 +30,26 @@
     "lint": "node tests/static-analysis.test.js",
     "pack:check": "bash scripts/package.sh --check"
   },
+  "devDependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-test-renderer": "18.3.1"
+  },
   "peerDependencies": {
-    "@strapi/strapi": ">=4.15.0 <6.0.0"
+    "@strapi/strapi": ">=5.0.0 <6.0.0",
+    "react": "^17.0.0 || ^18.0.0",
+    "react-dom": "^17.0.0 || ^18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@strapi/strapi": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=18.0.0"

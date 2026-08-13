@@ -1,6 +1,8 @@
 'use strict';
 
-module.exports = ({ strapi, submissionService }) => ({
+const { normalizeTracking } = require('../services/content-mapper');
+
+module.exports = ({ strapi, submissionService = strapi.plugin('vedismm').service('submission-service') }) => ({
   async submit(ctx) {
     if (!ctx.state.user) {
       ctx.throw(403, 'vedismm_permission_denied');
@@ -16,16 +18,50 @@ module.exports = ({ strapi, submissionService }) => ({
       ? await entityService.findOne(contentType, entryId, { populate: '*' })
       : { id: entryId };
 
+    const saved = await readSettings(strapi);
+    const tracking = normalizeTracking({
+      shortenLinks: own(selection, 'shortenLinks', 'shorten_links') ? selection.shortenLinks ?? selection.shorten_links : saved.shortenLinks,
+      addSource: own(selection, 'addSource', 'add_source') ? selection.addSource ?? selection.add_source : saved.addSource,
+    });
     ctx.body = await submissionService.submitEntry(entry, {
       contentType,
       publicUrl,
       accountIds: selection.accountIds || selection.account_ids || [],
       groupIds: selection.groupIds || selection.group_ids || [],
       mediaIds: selection.mediaIds || selection.media_ids || [],
+      shortenLinks: tracking.shorten_links,
+      addSource: tracking.add_source,
     }, {
       hasPermission: true,
       csrfValid: true,
       action,
     });
   },
+
+  async getSettings(ctx) {
+    requireAdmin(ctx);
+    ctx.body = await readSettings(strapi);
+  },
+
+  async updateSettings(ctx) {
+    requireAdmin(ctx);
+    const tracking = normalizeTracking(ctx.request.body || {});
+    const value = { shortenLinks: tracking.shorten_links, addSource: tracking.add_source };
+    await strapi.store({ type: 'plugin', name: 'vedismm' }).set({ key: 'tracking', value });
+    ctx.body = value;
+  },
 });
+
+function own(value, camel, snake) {
+  return Object.prototype.hasOwnProperty.call(value, camel) || Object.prototype.hasOwnProperty.call(value, snake);
+}
+
+function requireAdmin(ctx) {
+  if (!ctx.state.user) ctx.throw(403, 'vedismm_permission_denied');
+}
+
+async function readSettings(strapi) {
+  const stored = await strapi.store({ type: 'plugin', name: 'vedismm' }).get({ key: 'tracking' });
+  const tracking = normalizeTracking(stored || {});
+  return { shortenLinks: tracking.shorten_links, addSource: tracking.add_source };
+}

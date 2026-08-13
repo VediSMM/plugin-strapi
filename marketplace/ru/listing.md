@@ -4,7 +4,7 @@ VediSMM связывает контент Strapi с публикацией в с
 
 ## Возможности
 
-- Совместимость со Strapi 4.15 и Strapi 5.
+- Совместимость со Strapi 5.
 - Маппинг title/name, body/content/description, публичного URL и metadata в draft input VediSMM.
 - API base URL и токен задаются через environment variables.
 - Admin route защищён Strapi admin authentication и CSRF token checks.

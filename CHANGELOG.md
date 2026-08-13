@@ -2,5 +2,10 @@
 
 ## 0.1.0-dev
 
+- Add strict nested tracking settings with server-side dependency clamping.
+- Register a permission-protected, accessible admin settings page backed by the Strapi plugin store.
+- Verify the native controller-to-mapper-to-configured-HTTP submission path.
+- Document unchanged inputs and exact `utm_source`/`utm_term` precedence in English and Russian.
+- Target Strapi 5 and use its native admin API without unresolved cross-version imports; Strapi 4 is no longer declared compatible.
 - Initialize the independent Strapi plugin repository boundary.
 - Add distribution, contribution, and security documents.
