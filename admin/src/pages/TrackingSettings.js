@@ -27,6 +27,10 @@ function TrackingSettingsPage({ loadSettings, saveSettings }) {
 
   return React.createElement('main', null,
     React.createElement('h1', null, 'VediSMM link tracking'),
+    React.createElement('p', null,
+      React.createElement('a', { href: 'https://vedismm.ru/app/accounts' }, 'Connected accounts'), ' · ',
+      React.createElement('a', { href: 'https://vedismm.ru/app/calendar' }, 'Calendar'), ' · ',
+      React.createElement('a', { href: 'https://vedismm.ru/app/calendar/import' }, 'Import CSV')),
     React.createElement('form', { onSubmit: submit },
       React.createElement('label', { htmlFor: 'vedismm-shorten-links' },
         React.createElement('input', {

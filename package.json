@@ -1,6 +1,6 @@
 {
   "name": "@vedismm/strapi-plugin-vedismm",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Send Strapi entries to VediSMM drafts and publish queues.",
   "license": "MIT",
   "main": "strapi-server.js",
@@ -26,7 +26,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node tests/domain.test.js && node tests/submission.test.js",
+    "test": "node tests/domain.test.js && node tests/submission.test.js && node --test tests/api-problem.test.js",
     "lint": "node tests/static-analysis.test.js",
     "pack:check": "bash scripts/package.sh --check"
   },

@@ -1,5 +1,42 @@
 'use strict';
 
+class VediSmmHttpError extends Error {
+  constructor(status, problem) {
+    const inactive = problem?.code === 'inactive_account';
+    const unavailable = problem?.code === 'provider_unavailable';
+    const fallback = "VediSMM rejected the request (HTTP " + status + ").";
+    const message = inactive
+      ? 'Check the connected social account and reconnect it if requested.'
+      : status === 401
+        ? 'VediSMM rejected the API token. Update it in the integration settings.'
+        : status === 403
+          ? 'VediSMM denied the operation. Check the API token permissions.'
+          : unavailable
+            ? 'VediSMM could not reach the social network. It is temporarily unavailable.'
+            : fallback;
+    super(message);
+    this.status = status;
+    this.code = inactive
+      ? 'inactive_account'
+      : unavailable
+        ? 'provider_unavailable'
+        : status === 401
+          ? 'invalid_token'
+          : status === 403
+            ? 'insufficient_scope'
+            : 'vedismm_http_error';
+    this.actionUrl = inactive ? 'https://vedismm.ru/app/accounts' : null;
+  }
+
+  toResponse() {
+    return {
+      code: this.code,
+      detail: this.message,
+      actionUrl: this.actionUrl,
+    };
+  }
+}
+
 module.exports = function createGateway({ baseUrl = 'https://vedismm.ru/api/v1', token = process.env.VEDISMM_API_TOKEN || '' } = {}) {
   async function request(path, body, idempotencyKey) {
     const response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
@@ -13,7 +50,8 @@ module.exports = function createGateway({ baseUrl = 'https://vedismm.ru/api/v1',
       body: JSON.stringify(body),
     });
     if (!response.ok) {
-      throw new Error(`vedismm_http_${response.status}`);
+      const problem = await response.json().catch(() => null);
+      throw new VediSmmHttpError(response.status, problem);
     }
     return {
       headers: {
@@ -32,3 +70,5 @@ module.exports = function createGateway({ baseUrl = 'https://vedismm.ru/api/v1',
     },
   };
 };
+
+module.exports.ApiError = VediSmmHttpError;

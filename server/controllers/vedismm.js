@@ -1,5 +1,6 @@
 'use strict';
 
+const { ApiError } = require('../services/vedismm-gateway');
 const { normalizeTracking } = require('../services/content-mapper');
 
 module.exports = ({ strapi, submissionService = strapi.plugin('vedismm').service('submission-service') }) => ({
@@ -23,19 +24,25 @@ module.exports = ({ strapi, submissionService = strapi.plugin('vedismm').service
       shortenLinks: own(selection, 'shortenLinks', 'shorten_links') ? selection.shortenLinks ?? selection.shorten_links : saved.shortenLinks,
       addSource: own(selection, 'addSource', 'add_source') ? selection.addSource ?? selection.add_source : saved.addSource,
     });
-    ctx.body = await submissionService.submitEntry(entry, {
-      contentType,
-      publicUrl,
-      accountIds: selection.accountIds || selection.account_ids || [],
-      groupIds: selection.groupIds || selection.group_ids || [],
-      mediaIds: selection.mediaIds || selection.media_ids || [],
-      shortenLinks: tracking.shorten_links,
-      addSource: tracking.add_source,
-    }, {
-      hasPermission: true,
-      csrfValid: true,
-      action,
-    });
+    try {
+      ctx.body = await submissionService.submitEntry(entry, {
+        contentType,
+        publicUrl,
+        accountIds: selection.accountIds || selection.account_ids || [],
+        groupIds: selection.groupIds || selection.group_ids || [],
+        mediaIds: selection.mediaIds || selection.media_ids || [],
+        shortenLinks: tracking.shorten_links,
+        addSource: tracking.add_source,
+      }, {
+        hasPermission: true,
+        csrfValid: true,
+        action,
+      });
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      ctx.status = error.code === 'inactive_account' ? 422 : 502;
+      ctx.body = { error: error.toResponse() };
+    }
   },
 
   async getSettings(ctx) {
