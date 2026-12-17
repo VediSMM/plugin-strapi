@@ -73,7 +73,19 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   const address = fakeApi.address();
   let registeredActions;
   const permissionService = { actionProvider: { async registerMany(actions) { registeredActions = actions; } } };
+  let readable = true;
   const strapi = {
+    plugin(name) {
+      return { service(id) {
+        if (name === 'vedismm' && id === 'vedismm-gateway') return gatewayService;
+        assert.equal(name, 'content-manager');
+        assert.equal(id, 'permission-checker');
+        return { create: () => ({
+          cannot: { read: () => !readable },
+          async sanitizeOutput(item) { return { ...item, title: 'Allowed' }; },
+        }) };
+      } };
+    },
     service(name) { assert.equal(name, 'admin::permission'); return permissionService; },
     entityService: { async findOne() { return { id: 77, title: 'Native route', body: 'https://e.test/x' }; } },
     store() {
@@ -97,7 +109,8 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   await serverPlugin.bootstrap({ strapi });
   assert.deepEqual(registeredActions.map((action) => action.uid), ['settings.read', 'settings.update', 'submit']);
   const ctx = {
-    state: { user: { id: 9 } },
+    state: { user: { id: 9 }, userAbility: {} },
+    throw(status, code) { throw new Error(status + ':' + code); },
     request: { headers: { 'x-csrf-token': 'native' }, body: { contentType: 'api::article.article', entryId: 77, selection: {} } },
   };
   await controller.submit(ctx);
@@ -108,6 +121,9 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   ]);
   assert.deepEqual(received.body.options, { tracking: { shorten_links: true, add_source: true } });
   assert.equal(ctx.body.postId, 501);
+  assert.equal(received.body.title, 'Allowed');
+  readable = false;
+  await assert.rejects(() => controller.submit(ctx), /403:vedismm_permission_denied/);
   await new Promise((resolve) => fakeApi.close(resolve));
 
   const denied = { state: {}, request: { headers: {}, body: {} }, throw(status, code) { throw new Error(`${status}:${code}`); } };
@@ -120,35 +136,62 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   assert.deepEqual(settingsPut.body, { shortenLinks: false, addSource: false });
   const settingsGet = { state: { user: { id: 9 } } };
   await controller.getSettings(settingsGet);
-  assert.deepEqual(settingsGet.body, { shortenLinks: false, addSource: false });
+  assert.deepEqual(settingsGet.body, { shortenLinks: false, addSource: false, tokenConfigured: true });
 
   const { TrackingSettingsPage } = require('../admin/src/pages/TrackingSettings');
-  let saved;
-  let renderer;
-  await TestRenderer.act(async () => {
-    renderer = TestRenderer.create(React.createElement(TrackingSettingsPage, {
-      loadSettings: async () => ({ shortenLinks: true, addSource: true }),
-      saveSettings: async (value) => { saved = value; },
-    }));
+  const ui = { Box: 'div', Button: 'button', Checkbox: 'checkbox', Typography: 'typography' };
+  const render = async (props) => {
+    let renderer;
+    await TestRenderer.act(async () => {
+      renderer = TestRenderer.create(React.createElement(TrackingSettingsPage, { ui, canUpdate: true, ...props }));
+    });
+    return renderer;
+  };
+  const loadSettings = async () => ({ shortenLinks: true, addSource: true, tokenConfigured: true });
+  for (const locale of ['en', 'ru-RU']) {
+    let saved;
+    const ru = locale === 'ru-RU';
+    const view = await render({ locale, loadSettings, saveSettings: async (value) => { saved = value; } });
+    const root = view.root;
+    const text = () => JSON.stringify(view.toJSON());
+    assert.match(text(), ru ? /ВедиSMM/ : /VediSMM/);
+    assert.doesNotMatch(text(), ru ? /VediSMM|Shorten links/ : /ВедиSMM|Сокращать ссылки/);
+    assert.match(text(), /utm_source.*utm_term/);
+    assert.equal(root.findByType('main').props.lang, ru ? 'ru' : 'en');
+    const inputs = root.findAllByType('checkbox');
+    assert.equal(inputs.length, 2);
+    assert.equal(inputs[0].props.checked, true);
+    assert.equal(inputs[1].props.checked, true);
+    assert.equal(inputs[1].props.disabled, false);
+    assert.ok(inputs[0].props['aria-describedby']);
+    await TestRenderer.act(async () => { inputs[0].props.onCheckedChange(false); });
+    assert.equal(inputs[1].props.checked, false);
+    assert.equal(inputs[1].props.disabled, true);
+    await TestRenderer.act(async () => { await root.findByType('form').props.onSubmit({ preventDefault() {} }); });
+    assert.deepEqual(saved, { shortenLinks: false, addSource: false });
+    assert.match(text(), ru ? /Настройки сохранены/ : /Settings saved/);
+    await TestRenderer.act(async () => { inputs[0].props.onCheckedChange(true); });
+    assert.doesNotMatch(text(), /Настройки сохранены|Settings saved/);
+  }
+  let loads = 0;
+  const failed = await render({
+    locale: 'ru',
+    loadSettings: async () => {
+      if (!loads++) throw new Error('sensitive');
+      return { shortenLinks: false, addSource: false, tokenConfigured: false };
+    },
+    saveSettings: async () => { throw new Error('sensitive'); },
   });
-  const inputs = renderer.root.findAllByType('input');
-  const helpText = renderer.root.findAllByType('p').map((node) => node.children.join(' ')).join(' ');
-  assert.ok(helpText.includes('non-empty utm_source'));
-  assert.ok(helpText.includes('exactly one utm_term=<network>'));
-  assert.ok(helpText.includes('непустой utm_source'));
-  assert.ok(helpText.includes('ровно одним utm_term=<network>'));
-  assert.equal(inputs.length, 2);
-  assert.equal(inputs[0].props.checked, true);
-  assert.equal(inputs[1].props.checked, true);
-  assert.equal(inputs[1].props.disabled, false);
-  assert.ok(inputs[0].props['aria-describedby']);
-  await TestRenderer.act(async () => { inputs[0].props.onChange({ target: { checked: false } }); });
-  const clamped = renderer.root.findAllByType('input');
-  assert.equal(clamped[1].props.checked, false);
-  assert.equal(clamped[1].props.disabled, true);
-  const form = renderer.root.findByType('form');
-  await TestRenderer.act(async () => { await form.props.onSubmit({ preventDefault() {} }); });
-  assert.deepEqual(saved, { shortenLinks: false, addSource: false });
+  assert.match(JSON.stringify(failed.toJSON()), /Не удалось загрузить/);
+  assert.ok(failed.root.findAllByType('checkbox').every((node) => node.props.disabled));
+  await TestRenderer.act(async () => { failed.root.findByType('button').props.onClick(); });
+  assert.match(JSON.stringify(failed.toJSON()), /VEDISMM_API_TOKEN/);
+  await TestRenderer.act(async () => { await failed.root.findByType('form').props.onSubmit({ preventDefault() {} }); });
+  assert.match(JSON.stringify(failed.toJSON()), /Не удалось сохранить/);
+  assert.doesNotMatch(JSON.stringify(failed.toJSON()), /sensitive/);
+  const readOnly = await render({ loadSettings, canUpdate: false });
+  assert.equal(readOnly.root.findAllByType('button').length, 0);
+  assert.ok(readOnly.root.findAllByType('checkbox').every((node) => node.props.disabled));
 
   console.log('Strapi submission tests passed.');
 })().catch((error) => {

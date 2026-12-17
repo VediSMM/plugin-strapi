@@ -38,9 +38,12 @@ class VediSmmHttpError extends Error {
 }
 
 module.exports = function createGateway({ baseUrl = 'https://vedismm.ru/api/v1', token = process.env.VEDISMM_API_TOKEN || '' } = {}) {
+  const configured = typeof token === 'string' && token.trim().length > 0;
   async function request(path, body, idempotencyKey) {
+    if (!configured) throw new VediSmmHttpError(401);
     const response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${token}`,
@@ -62,6 +65,7 @@ module.exports = function createGateway({ baseUrl = 'https://vedismm.ru/api/v1',
   }
 
   return {
+    configured,
     createDraft(draftInput, idempotencyKey) {
       return request('/posts', draftInput, idempotencyKey);
     },

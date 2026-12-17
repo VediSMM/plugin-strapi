@@ -44,7 +44,12 @@ archive="$(find "$DIST_DIR" -maxdepth 1 -name '*.tgz' -print -quit)"
 entries="$(tar -tzf "$archive")"
 [[ "$entries" == *"package/server/services/vedismm-gateway.js"* ]] || fail "archive misses gateway"
 [[ "$entries" == *"package/admin/src/pages/TrackingSettings.js"* ]] || fail "archive misses tracking settings page"
-[[ "$entries" != *"package/tests/"* ]] || fail "archive contains tests"
+for guide in ru en; do
+  [[ "$entries" == *"package/docs/$guide/guide.md"* ]] || fail "archive misses $guide guide"
+done
+if grep -Eq '(^|/)(tests|node_modules|[.]env|[.]git|[.]npm-cache)(/|$)|[.]tgz$' <<<"$entries"; then
+  fail "archive contains development or private files"
+fi
 tar -xOf "$archive" package/admin/src/pages/TrackingSettings.js | grep -q "require('@strapi/strapi/admin')" || fail "admin page misses Strapi 5 fetch client"
 if tar -xOf "$archive" package/admin/src/pages/TrackingSettings.js | grep -q '@strapi/helper-plugin'; then
   fail "admin page contains an unresolved Strapi 4 import"

@@ -17,3 +17,11 @@ test('reports the next action for an inactive account without exposing API detai
     return true;
   });
 });
+
+test('does not send any content without a server credential', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('unexpected request'); });
+  const gateway = createGateway({ token: '  ' });
+  assert.equal(gateway.configured, false);
+  await assert.rejects(gateway.createDraft({}, 'key'), { code: 'invalid_token' });
+  assert.equal(fetch.mock.callCount(), 0);
+});

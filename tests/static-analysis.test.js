@@ -9,7 +9,7 @@ function collect(directory) {
   for (const entry of fs.readdirSync(full, { withFileTypes: true })) {
     const entryPath = path.join(full, entry.name);
     if (entry.isDirectory()) collect(path.relative(root, entryPath));
-    if (entry.isFile() && /\.(js|json|md|yml|yaml|sh)$/.test(entry.name)) files.push(entryPath);
+    if (entry.isFile() && /\.(m?js|json|md|yml|yaml|sh)$/.test(entry.name)) files.push(entryPath);
   }
 }
 

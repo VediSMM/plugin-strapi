@@ -21,6 +21,7 @@ for (const file of requiredFiles) {
 
 const pkg = JSON.parse(read('package.json'));
 assert.equal(pkg.name, '@vedismm/strapi-plugin-vedismm');
+assert.equal(pkg.strapi.kind, 'plugin');
 assert.equal(pkg.strapi.name, 'vedismm');
 assert.ok(pkg.keywords.includes('strapi-plugin'));
 assert.equal(pkg.peerDependencies['@strapi/strapi'], '>=5.0.0 <6.0.0');
@@ -99,6 +100,9 @@ assert.deepEqual(menuLink.permissions, [{ action: 'plugin::vedismm.settings.read
 assert.equal(typeof menuLink.icon, 'function');
 assert.equal(typeof (await menuLink.Component()).default, 'function');
 assert.equal(plugin.id, 'vedismm');
+assert.equal(menuLink.to, 'plugins/vedismm');
+const translations = await admin.registerTrads({ locales: ['ru', 'en'] });
+assert.deepEqual(translations.map(({ data }) => data[menuLink.intlLabel.id]), ['ВедиSMM', 'VediSMM']);
 
 console.log('Strapi domain tests passed.');
 })().catch((error) => {

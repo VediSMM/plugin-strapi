@@ -14,10 +14,17 @@ module.exports = ({ strapi, submissionService = strapi.plugin('vedismm').service
     }
 
     const { contentType, entryId, action = 'draft', selection = {}, publicUrl } = ctx.request.body || {};
-    const entityService = strapi?.entityService;
-    const entry = entityService
-      ? await entityService.findOne(contentType, entryId, { populate: '*' })
-      : { id: entryId };
+    if (typeof contentType !== 'string' || !contentType.startsWith('api::') || !ctx.state.userAbility) {
+      ctx.throw(403, 'vedismm_permission_denied');
+    }
+    const checker = strapi.plugin('content-manager').service('permission-checker').create({
+      userAbility: ctx.state.userAbility, model: contentType,
+    });
+    if (checker.cannot.read()) ctx.throw(403, 'vedismm_permission_denied');
+    const original = await strapi.entityService.findOne(contentType, entryId, { populate: '*' });
+    if (!original) ctx.throw(404, 'vedismm_entry_not_found');
+    if (checker.cannot.read(original)) ctx.throw(403, 'vedismm_permission_denied');
+    const entry = await checker.sanitizeOutput(original);
 
     const saved = await readSettings(strapi);
     const tracking = normalizeTracking({
@@ -47,7 +54,8 @@ module.exports = ({ strapi, submissionService = strapi.plugin('vedismm').service
 
   async getSettings(ctx) {
     requireAdmin(ctx);
-    ctx.body = await readSettings(strapi);
+    const gateway = strapi.plugin('vedismm').service('vedismm-gateway');
+    ctx.body = { ...await readSettings(strapi), tokenConfigured: gateway.configured };
   },
 
   async updateSettings(ctx) {

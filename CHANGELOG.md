@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0] - 2026-12-17
+
+- Use native Strapi controls, localized English and Russian labels, concise help and recoverable error states.
+- Show only the presence of a server token and stop outgoing submissions without credentials.
+- Register the Strapi plugin for discovery and enforce Content Manager read permissions on entries.
+- Include setup and draft request examples in both languages with the installable archive.
+
 ## [1.2.0] - 2026-12-03
 
 - Link to the VediSMM calendar, CSV import and connected accounts in the CMS documentation.

@@ -1,17 +1,7 @@
-# VediSMM — Strapi content to social media drafts
+# VediSMM for Strapi
 
-VediSMM connects Strapi content operations with social media publishing. Authenticated admins can send entries to VediSMM drafts and publish queues with idempotency keys based on content type, entry ID and update timestamp.
+Set link defaults for new drafts in the VediSMM admin page. Saving settings or content in Strapi does not publish anything. Your integration creates a draft through `POST /vedismm/submit`. Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to schedule posts.
 
-## Highlights
+Configure short links and network attribution with English and Russian help and save feedback.
 
-- Works with Strapi 5.
-- Maps title/name, body/content/description, public URL, selected destinations and tracking options to the strict VediSMM draft input.
-- Uses environment variables for API base URL and token.
-- Admin route protected by Strapi admin authentication and CSRF token checks.
-- npm artifact validation and Docker smoke checks.
-
-## Requirements
-
-This plugin requires a VediSMM account and a personal access token. VediSMM is an external service used to schedule and publish social media content.
-
-Marketplace URL: [Strapi Marketplace](https://market.strapi.io/).
+Requires Strapi 5, server access, a VediSMM account and a server-side API token. VediSMM is an external service for scheduling and publishing social media posts. Use an authenticated Strapi admin session with `plugin::vedismm.submit` and read permission on the entry. For a custom `api::` content type use the numeric `entryId` instead of the string `documentId`.
