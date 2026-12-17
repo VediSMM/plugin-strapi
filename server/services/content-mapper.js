@@ -28,6 +28,7 @@ function fromEntry(entry, options = {}) {
     account_ids: ids(options.accountIds || options.account_ids || []),
     group_ids: ids(options.groupIds || options.group_ids || []),
     media_ids: ids(options.mediaIds || options.media_ids || []),
+    ...((options.vkMessageButton ?? options.vk_message_button) === true ? { vk_message_button: true } : {}),
     options: {
       tracking: normalizeTracking(options),
     },

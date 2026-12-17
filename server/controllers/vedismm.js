@@ -37,6 +37,8 @@ module.exports = ({ strapi, submissionService = strapi.plugin('vedismm').service
         publicUrl,
         accountIds: selection.accountIds || selection.account_ids || [],
         groupIds: selection.groupIds || selection.group_ids || [],
+        ...((selection.vkMessageButton ?? selection.vk_message_button ?? saved.vkMessageButton) === true
+          ? { vkMessageButton: true } : {}),
         mediaIds: selection.mediaIds || selection.media_ids || [],
         shortenLinks: tracking.shorten_links,
         addSource: tracking.add_source,
@@ -61,7 +63,8 @@ module.exports = ({ strapi, submissionService = strapi.plugin('vedismm').service
   async updateSettings(ctx) {
     requireAdmin(ctx);
     const tracking = normalizeTracking(ctx.request.body || {});
-    const value = { shortenLinks: tracking.shorten_links, addSource: tracking.add_source };
+    const value = { shortenLinks: tracking.shorten_links, addSource: tracking.add_source,
+      ...(ctx.request.body?.vkMessageButton === true ? { vkMessageButton: true } : {}) };
     await strapi.store({ type: 'plugin', name: 'vedismm' }).set({ key: 'tracking', value });
     ctx.body = value;
   },
@@ -78,5 +81,6 @@ function requireAdmin(ctx) {
 async function readSettings(strapi) {
   const stored = await strapi.store({ type: 'plugin', name: 'vedismm' }).get({ key: 'tracking' });
   const tracking = normalizeTracking(stored || {});
-  return { shortenLinks: tracking.shorten_links, addSource: tracking.add_source };
+  return { shortenLinks: tracking.shorten_links, addSource: tracking.add_source,
+    ...(stored?.vkMessageButton === true ? { vkMessageButton: true } : {}) };
 }

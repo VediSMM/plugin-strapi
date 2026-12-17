@@ -1,10 +1,10 @@
-# VediSMM for Strapi · 1.3.0
+# VediSMM for Strapi · 1.4.0
 
 Set link defaults for new drafts in the VediSMM admin page. Saving settings or content in Strapi does not publish anything. Your integration creates a draft through `POST /vedismm/submit`. Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to schedule posts.
 
 ## Setup · Strapi 5
 
-1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.3.0.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
+1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.4.0.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
 2. Create a [VediSMM API token](https://vedismm.ru/app/api) with `posts:write` for drafts. Add `posts:publish` only for queueing publications. Set `VEDISMM_API_TOKEN` in the server environment and choose a unique `VEDISMM_INSTALL_ID` for each site.
 3. Run `npm run build` and restart Strapi. Grant `plugin::vedismm.settings.read` to view VediSMM and `plugin::vedismm.settings.update` to edit the settings.
 
@@ -15,3 +15,7 @@ Open VediSMM to check whether a token is configured on the server. Follow the [g
 ## Development
 
 Run `npm ci --ignore-scripts`, `npm test`, `npm run lint` and `npm run pack:check`. The archive is written to `dist/`. Use GitHub Issues for support and the repository security policy for private reports.
+
+## VK “Message community” button
+
+Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.

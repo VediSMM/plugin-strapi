@@ -1,6 +1,11 @@
 const { assert, exists, read } = require('./helpers');
 
 (async () => {
+const mapButton = require('../server/services/content-mapper').fromEntry;
+assert.equal(mapButton({ id: 1 }, { vkMessageButton: true }).vk_message_button, true);
+assert.equal(mapButton({ id: 1 }, { vk_message_button: true }).vk_message_button, true);
+assert.equal(mapButton({ id: 1 }, { vkMessageButton: 'false' }).vk_message_button, undefined);
+
 
 const requiredFiles = [
   'strapi-server.js',

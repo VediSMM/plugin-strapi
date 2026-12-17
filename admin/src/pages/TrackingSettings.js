@@ -7,7 +7,10 @@ const logo = require('../logo');
 
 function normalize(value = {}) {
   const shortenLinks = value.shortenLinks === true;
-  return { shortenLinks, addSource: shortenLinks && value.addSource === true };
+  return {
+    shortenLinks, addSource: shortenLinks && value.addSource === true,
+    ...(value.vkMessageButton === true ? { vkMessageButton: true } : {}),
+  };
 }
 
 function TrackingSettingsPage({ loadSettings, saveSettings, locale, canUpdate, ui }) {
@@ -55,7 +58,7 @@ function TrackingSettingsPage({ loadSettings, saveSettings, locale, canUpdate, u
   }, title);
   const field = (id, key, label, help, disabled) => h('div', null,
     h(Checkbox, {
-      id, checked: settings[key], disabled: locked || disabled,
+      id, checked: settings[key] === true, disabled: locked || disabled,
       onCheckedChange: (checked) => update(key, checked),
       'aria-describedby': id + '-help',
     }, label),
@@ -74,6 +77,7 @@ function TrackingSettingsPage({ loadSettings, saveSettings, locale, canUpdate, u
           h(Typography, { tag: 'p', textColor: 'neutral600', style: { marginTop: '8px' } }, t.intro)),
         status !== 'loading' && status !== 'loadError' && h(Typography, { tag: 'p' },
           configured ? t.configured : t.missing, ' ', link('/app/api', t.token)),
+        field('vedismm-vk-button', 'vkMessageButton', t.vkButton, t.vkHelp, false),
         field('vedismm-shorten-links', 'shortenLinks', t.shorten, t.shortenHelp, false),
         field('vedismm-add-source', 'addSource', t.source,
           settings.shortenLinks ? t.sourceHelp : t.disabledHelp, !settings.shortenLinks),
