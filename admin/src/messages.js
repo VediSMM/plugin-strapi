@@ -2,6 +2,8 @@
 
 const ru = {
   lang: 'ru',
+  vkButton: 'Кнопка ВК «Написать сообществу»',
+  vkHelp: 'В черновике ВедиSMM выберите сообщество, подключённое через VK ID, включите сообщения в ВК и добавьте от 1 до 10 фото.',
   brand: 'ВедиSMM',
   title: 'Ссылки в публикациях',
   intro: 'Настройки действуют для новых черновиков. Сохранение настроек ничего не публикует.',
@@ -29,6 +31,8 @@ const ru = {
 
 const en = {
   lang: 'en',
+  vkButton: 'VK “Message community” button',
+  vkHelp: 'Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.',
   brand: 'VediSMM',
   title: 'Links in posts',
   intro: 'These defaults apply to new drafts. Saving settings does not publish anything.',

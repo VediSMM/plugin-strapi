@@ -14,7 +14,8 @@ module.exports = function createSubmissionService({ gateway, installId = 'strapi
 
     const version = entry.updatedAt || entry.publishedAt || '1';
     const draftInput = mapper.fromEntry(entry, options);
-    const draftKey = idempotency.forAction(installId, options.contentType || 'unknown', entry.id, version, 'draft');
+    const draftKey = idempotency.forAction(installId, options.contentType || 'unknown', entry.id, version, 'draft')
+      + (draftInput.vk_message_button ? ':vk-message' : '');
     const draftResponse = await gateway.createDraft(draftInput, draftKey);
     const postId = draftResponse.body?.data?.id || 0;
     const postVersion = draftResponse.body?.data?.version || 1;
