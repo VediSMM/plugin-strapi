@@ -64,7 +64,7 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
     let raw = '';
     request.on('data', (chunk) => { raw += chunk; });
     request.on('end', () => {
-      received = { url: request.url, authorization: request.headers.authorization, body: JSON.parse(raw) };
+      received = { url: request.url, authorization: request.headers.authorization, client: request.headers['x-vedismm-client'], body: JSON.parse(raw) };
       response.writeHead(200, { 'Content-Type': 'application/json', 'Request-Id': 'fake-http' });
       response.end(JSON.stringify({ data: { id: 501, status: 'draft', version: 1 } }));
     });
@@ -115,6 +115,7 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   };
   await controller.submit(ctx);
   assert.equal(received.url, '/api/v1/posts');
+  assert.equal(received.client, 'plugin-strapi');
   assert.equal(received.authorization, 'Bearer configured-token');
   assert.deepEqual(Object.keys(received.body).sort(), [
     'account_ids', 'content', 'group_ids', 'link', 'media_ids', 'options', 'title',
