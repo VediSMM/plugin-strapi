@@ -4,7 +4,9 @@ class VediSmmHttpError extends Error {
   constructor(status, problem) {
     const inactive = problem?.code === 'inactive_account';
     const unavailable = problem?.code === 'provider_unavailable';
-    const fallback = "VediSMM rejected the request (HTTP " + status + ").";
+    const fallback = status === 429
+      ? 'VediSMM request limit reached. Pause requests and check https://vedismm.ru/app/api.'
+      : "VediSMM rejected the request (HTTP " + status + ").";
     const message = inactive
       ? 'Check the connected social account and reconnect it if requested.'
       : status === 401
@@ -24,7 +26,7 @@ class VediSmmHttpError extends Error {
           ? 'invalid_token'
           : status === 403
             ? 'insufficient_scope'
-            : 'vedismm_http_error';
+            : status === 429 ? 'rate_limit_exceeded' : 'vedismm_http_error';
     this.actionUrl = inactive ? 'https://vedismm.ru/app/accounts' : null;
   }
 
@@ -48,6 +50,7 @@ module.exports = function createGateway({ baseUrl = 'https://vedismm.ru/api/v1',
         Accept: 'application/json',
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
+        'X-VediSMM-Client': 'plugin-strapi',
         'Idempotency-Key': idempotencyKey,
       },
       body: JSON.stringify(body),

@@ -6,7 +6,7 @@
 
 Используйте Strapi 5 и поддерживаемую вашей версией CMS сборку Node.js от 18. Потребуются доступ к настройкам сервера и аккаунт ВедиSMM.
 
-1. В каталоге проекта выполните `npm install ./vedismm-strapi-plugin-vedismm-1.4.0.tgz`. Оставьте плагин в основных зависимостях проекта.
+1. В каталоге проекта выполните `npm install ./vedismm-strapi-plugin-vedismm-1.4.1.tgz`. Оставьте плагин в основных зависимостях проекта.
 2. Создайте [токен ВедиSMM](https://vedismm.ru/app/api) с правом `posts:write` для черновиков. Для отправки в очередь дополнительно требуется `posts:publish`. Задайте `VEDISMM_API_TOKEN` в окружении сервера и выберите уникальный для сайта `VEDISMM_INSTALL_ID`.
 3. Выполните `npm run build` и перезапустите Strapi. Для доступа к разделу «ВедиSMM» дайте роли право `plugin::vedismm.settings.read`, для изменений добавьте `plugin::vedismm.settings.update`.
 

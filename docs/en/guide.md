@@ -6,7 +6,7 @@ Set link defaults for new drafts in the VediSMM admin page. Saving settings or c
 
 Use Strapi 5, a compatible Node.js release starting at 18, access to the server environment, and a VediSMM account.
 
-1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.4.0.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
+1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.4.1.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
 2. Create a [VediSMM API token](https://vedismm.ru/app/api) with `posts:write` for drafts. Add `posts:publish` only for queueing publications. Set `VEDISMM_API_TOKEN` in the server environment and choose a unique `VEDISMM_INSTALL_ID` for each site.
 3. Run `npm run build` and restart Strapi. Grant `plugin::vedismm.settings.read` to view VediSMM and `plugin::vedismm.settings.update` to edit the settings.
 
