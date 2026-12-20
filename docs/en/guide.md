@@ -6,7 +6,7 @@ Set link defaults for new drafts in the VediSMM admin page. Saving settings or c
 
 Use Strapi 5, a compatible Node.js release starting at 18, access to the server environment, and a VediSMM account.
 
-1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.4.1.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
+1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.5.0.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
 2. Create a [VediSMM API token](https://vedismm.ru/app/api) with `posts:write` for drafts. Add `posts:publish` only for queueing publications. Set `VEDISMM_API_TOKEN` in the server environment and choose a unique `VEDISMM_INSTALL_ID` for each site.
 3. Run `npm run build` and restart Strapi. Grant `plugin::vedismm.settings.read` to view VediSMM and `plugin::vedismm.settings.update` to edit the settings.
 
@@ -47,3 +47,9 @@ For token errors check the environment variable and scopes. Reconnect inactive d
 Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
 
 Override the saved preference on `POST /vedismm/submit` with a boolean `selection.vkMessageButton`.
+
+## Audience
+
+Choose “View audience report” in the VediSMM panel and sign in to your [workspace](https://vedismm.ru/app/audience). Review followers or members by network and account, 1/7/30-day changes, history and Excel export. Opening the link requires no token changes.
+
+For server integrations, use `getAudienceReport` with `days` (7, 30 or 90), optional `accountId` and `page` (starting at 1). `GET /api/v1/analytics/audience-report` requires `analytics:read`. Keep the token on the server and restrict report access to the workspace owner. Request the next page when `has_more` is true. `null` means a measurement is unavailable.
