@@ -41,17 +41,17 @@ class VediSmmHttpError extends Error {
 
 module.exports = function createGateway({ baseUrl = 'https://vedismm.ru/api/v1', token = process.env.VEDISMM_API_TOKEN || '' } = {}) {
   const configured = typeof token === 'string' && token.trim().length > 0;
-  async function request(path, body, idempotencyKey) {
+  async function request(path, body, idempotencyKey, method = 'POST') {
     if (!configured) throw new VediSmmHttpError(401);
     const response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
-      method: 'POST',
+      method,
       redirect: 'error',
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
         'X-VediSMM-Client': 'plugin-strapi',
-        'Idempotency-Key': idempotencyKey,
+        ...(method === 'POST' ? { 'Idempotency-Key': idempotencyKey } : {}),
       },
       body: JSON.stringify(body),
     });
@@ -69,6 +69,15 @@ module.exports = function createGateway({ baseUrl = 'https://vedismm.ru/api/v1',
 
   return {
     configured,
+    getAudienceReport(days = 30, accountId = null, page = 1) {
+      if (![7, 30, 90].includes(days) || !Number.isInteger(page) || page < 1 || page > 1000000
+        || (accountId !== null && (!Number.isInteger(accountId) || accountId < 1 || accountId > 9999999999))) {
+        throw new RangeError('Invalid audience filter');
+      }
+      const query = new URLSearchParams({ days, page });
+      if (accountId !== null) query.set('account_id', String(accountId));
+      return request('/analytics/audience-report?' + query, undefined, undefined, 'GET');
+    },
     createDraft(draftInput, idempotencyKey) {
       return request('/posts', draftInput, idempotencyKey);
     },
