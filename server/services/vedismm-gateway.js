@@ -27,6 +27,9 @@ class VediSmmHttpError extends Error {
           : status === 403
             ? 'insufficient_scope'
             : status === 429 ? 'rate_limit_exceeded' : 'vedismm_http_error';
+    if (status === 403 && problem?.code === 'community_token_restricted') {
+      this.code = 'community_token_restricted';
+    }
     this.actionUrl = inactive ? 'https://vedismm.ru/app/accounts' : null;
   }
 

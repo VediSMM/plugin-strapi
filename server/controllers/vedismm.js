@@ -49,7 +49,7 @@ module.exports = ({ strapi, submissionService = strapi.plugin('vedismm').service
       });
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      ctx.status = error.code === 'inactive_account' ? 422 : 502;
+      ctx.status = error.code === 'community_token_restricted' ? 403 : error.code === 'inactive_account' ? 422 : 502;
       ctx.body = { error: error.toResponse() };
     }
   },
