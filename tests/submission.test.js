@@ -20,6 +20,27 @@ const gateway = {
 const service = createSubmissionService({ gateway, installId: 'install-abc' });
 
 (async () => {
+  const scoped = (options = {}) => service.submitEntry({ id: 42 }, options, { hasPermission: true, csrfValid: true });
+  try {
+    process.env.VEDISMM_VK_ACCOUNT_ID = '42';
+    await scoped();
+    await scoped();
+    process.env.VEDISMM_VK_ACCOUNT_ID = '43';
+    await scoped();
+    assert.deepEqual(calls[0].draftInput.account_ids, [42]);
+    assert.deepEqual(calls[2].draftInput.account_ids, [43]);
+    assert.equal(calls[0].idempotencyKey, calls[1].idempotencyKey);
+    assert.notEqual(calls[0].idempotencyKey, calls[2].idempotencyKey);
+    await assert.rejects(scoped({ accountIds: [42] }), { code: 'community_token_restricted' });
+    await assert.rejects(scoped({ groupIds: [42] }), { code: 'community_token_restricted' });
+    process.env.VEDISMM_VK_ACCOUNT_ID = '42x';
+    await assert.rejects(scoped(), { code: 'community_token_restricted' });
+    assert.equal(calls.length, 3);
+  } finally {
+    delete process.env.VEDISMM_VK_ACCOUNT_ID;
+    calls.length = 0;
+  }
+
   const result = await service.submitEntry({
     id: 42,
     title: 'Title',
