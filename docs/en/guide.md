@@ -6,7 +6,7 @@ Set link defaults for new drafts in the VediSMM admin page. Saving settings or c
 
 Use Strapi 5, a compatible Node.js release starting at 18, access to the server environment, and a VediSMM account.
 
-1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.5.1.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
+1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.6.0.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
 2. Create a [VediSMM API token](https://vedismm.ru/app/api) with `posts:write` for drafts. Add `posts:publish` only for queueing publications. Set `VEDISMM_API_TOKEN` in the server environment and choose a unique `VEDISMM_INSTALL_ID` for each site.
 3. Run `npm run build` and restart Strapi. Grant `plugin::vedismm.settings.read` to view VediSMM and `plugin::vedismm.settings.update` to edit the settings.
 
@@ -55,6 +55,10 @@ Choose “View audience report” in the VediSMM panel and sign in to your [work
 For server integrations, use `getAudienceReport` with `days` (7, 30 or 90), optional `accountId` and `page` (starting at 1). `GET /api/v1/analytics/audience-report` requires `analytics:read`. Keep the token on the server and restrict report access to the workspace owner. Request the next page when `has_more` is true. `null` means a measurement is unavailable.
 
 <!-- vedismm:begin -->
+## Agency client sites
+
+Ask the owner to enable ChatGPT and API under agency access. In the agency client list choose Site token. Use it as the server-side Bearer token for this site only. Isolate configuration per client. Check destinations and start with a draft. Reset stored destination, project and post IDs when switching clients. Stop queued retries after revocation and obtain a new token after renewed consent. Never send credentials to chat or browser code.
+
 ## Drafts for one VK community
 
 Create a community-scoped VediSMM token in [API settings](https://vedismm.ru/app/api). Set `VEDISMM_VK_ACCOUNT_ID` on the CMS server to the VediSMM connection ID shown there, for example `42`. Restart the CMS process. Keep the VK community key in VediSMM. Use only the VediSMM token in this plugin.
