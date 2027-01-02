@@ -1,6 +1,6 @@
 {
   "name": "@vedismm/strapi-plugin-vedismm",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Send Strapi entries to VediSMM drafts and publish queues.",
   "license": "MIT",
   "main": "strapi-server.js",

@@ -77,6 +77,7 @@ function TrackingSettingsPage({ loadSettings, saveSettings, locale, canUpdate, u
           h(Typography, { tag: 'p', textColor: 'neutral600', style: { marginTop: '8px' } }, t.intro)),
         status !== 'loading' && status !== 'loadError' && h(Typography, { tag: 'p' },
           configured ? t.configured : t.missing, ' ', link('/app/api', t.token), ' · ', link('/app/audience', t.audience)),
+        h(Typography, { tag: 'p' }, link('/app/rss?edit=1', t.rss), ' ', t.rssHelp),
         field('vedismm-vk-button', 'vkMessageButton', t.vkButton, t.vkHelp, false),
         field('vedismm-shorten-links', 'shortenLinks', t.shorten, t.shortenHelp, false),
         field('vedismm-add-source', 'addSource', t.source,

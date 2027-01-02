@@ -6,7 +6,7 @@ Set link defaults for new drafts in the VediSMM admin page. Saving settings or c
 
 Use Strapi 5, a compatible Node.js release starting at 18, access to the server environment, and a VediSMM account.
 
-1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.6.0.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
+1. Run `npm install ./vedismm-strapi-plugin-vedismm-1.7.0.tgz` in the project root. Keep the plugin in the project’s regular dependencies.
 2. Create a [VediSMM API token](https://vedismm.ru/app/api) with `posts:write` for drafts. Add `posts:publish` only for queueing publications. Set `VEDISMM_API_TOKEN` in the server environment and choose a unique `VEDISMM_INSTALL_ID` for each site.
 3. Run `npm run build` and restart Strapi. Grant `plugin::vedismm.settings.read` to view VediSMM and `plugin::vedismm.settings.update` to edit the settings.
 
@@ -68,4 +68,8 @@ Create a draft and check its destination in VediSMM. This setting fills an empty
 All integration sessions and tokens in a workspace share 120 requests per minute and 3000 per hour. On HTTP 429, wait for `Retry-After`. [Access rules and examples](https://vedismm.ru/docs/api#vk-community-token)
 
 For Threads, check the individual destination in VediSMM. If sign-in has expired, reconnect through OAuth. Verify uncertain delivery in the profile before retrying.
+
+## RSS and Atom
+
+Open RSS setup in the plugin and sign in as the workspace owner. Verify the public HTTPS feed URL, destinations and examples. Start in draft mode. Disable automatic plugin submissions for the same content to prevent duplicates. Manage feeds at https://vedismm.ru/app/rss.
 <!-- vedismm:end -->
